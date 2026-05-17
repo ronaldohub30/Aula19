@@ -1,67 +1,71 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers;
-
-[ApiController]
-[Route("api/[controller]")]
-public class ProdutosController : ControllerBase
+namespace Api.Controllers
 {
-    private static List<Produto> produtos = new();
-
-    [HttpGet]
-    public ActionResult<IEnumerable<Produto>> Get()
+    [ApiController]
+    [Route("api/[controller]")]
+    public class ProdutosController : ControllerBase
     {
-        return Ok(produtos);
-    }
-
-    [HttpPost]
-    public ActionResult<Produto> Post(Produto produto)
-    {
-        produto.Id = produtos.Count + 1;
-
-        produtos.Add(produto);
-
-        return Ok(produto);
-    }
-
-    [HttpDelete("{id}")]
-    public ActionResult Delete(int id)
-    {
-        var produto = produtos.FirstOrDefault(p => p.Id == id);
-
-        if (produto == null)
+        private static List<Produto> produtos = new List<Produto>
         {
-            return NotFound();
+            new Produto { Id = 1, Nome = "Notebook", Preco = 4500 },
+            new Produto { Id = 2, Nome = "Mouse", Preco = 75 }
+        };
+
+        [HttpGet]
+        public IActionResult Get()
+        {
+            return Ok(produtos);
         }
 
-        produtos.Remove(produto);
-
-        return Ok();
-    }
-
-    [HttpPut("{id}")]
-    public ActionResult Put(int id, Produto produtoAtualizado)
-    {
-        var produto = produtos.FirstOrDefault(p => p.Id == id);
-
-        if (produto == null)
+        [HttpPost]
+        public IActionResult Post(Produto produto)
         {
-            return NotFound();
+            produto.Id = produtos.Count + 1;
+
+            produtos.Add(produto);
+
+            return CreatedAtAction(nameof(Get), new { id = produto.Id }, produto);
         }
 
-        produto.Nome = produtoAtualizado.Nome;
+        [HttpPut("{id}")]
+        public IActionResult Put(int id, Produto produtoAtualizado)
+        {
+            var produto = produtos.FirstOrDefault(p => p.Id == id);
 
-        produto.Preco = produtoAtualizado.Preco;
+            if (produto == null)
+            {
+                return NotFound();
+            }
 
-        return Ok(produto);
+            produto.Nome = produtoAtualizado.Nome;
+            produto.Preco = produtoAtualizado.Preco;
+
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public IActionResult Delete(int id)
+        {
+            var produto = produtos.FirstOrDefault(p => p.Id == id);
+
+            if (produto == null)
+            {
+                return NotFound();
+            }
+
+            produtos.Remove(produto);
+
+            return NoContent();
+        }
     }
-}
 
-public class Produto
-{
-    public int Id { get; set; }
+    public class Produto
+    {
+        public int Id { get; set; }
 
-    public string Nome { get; set; }
+        public string Nome { get; set; }
 
-    public decimal Preco { get; set; }
+        public double Preco { get; set; }
+    }
 }
