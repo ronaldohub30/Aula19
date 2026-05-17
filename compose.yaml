@@ -1,0 +1,17 @@
+﻿services:
+  api:
+    image: api
+    build:
+      context: .
+      dockerfile: Api/Dockerfile
+    ports:
+      - "8080:8080" 
+
+  api-1:
+    image: api-1
+    build:
+      context: .
+      dockerfile: Api/Dockerfile
+    ports:
+      - "8081:8080"  
+
